@@ -170,8 +170,8 @@ export type OrderAggregationTemplate = {
 export type AggregatedOrderListResponse = Aggregation<OrderListResponse, OrderAggregationTemplate>;
 
 export const toObjectMap = <T extends Entity>(items: T[]): ObjectMap<T> => items.reduce(
-  (a, b) => {
-    a[b.id ?? b.payload?.id] = b;
+  (a, b, n) => {
+    a[b.id ?? b.payload?.id ?? n.toString()] = b;
     return a;
   },
   {} as ObjectMap<T>

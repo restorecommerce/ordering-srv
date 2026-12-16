@@ -470,12 +470,12 @@ export class OrderingService
     }
   }
 
-  private getOrderMap(
-    ids: (string | undefined)[] | undefined,
+  private async getOrderMap(
+    ids: string[],
     subject?: Subject,
     context?: CallContext,
   ): Promise<OrderMap> {
-    return this.get(
+    return await this.get(
       ids,
       subject,
       context
@@ -1556,7 +1556,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: DefaultACSClientContextFactory,
-    resource: DefaultResourceFactory('execution.evaluateOrders'),
+    resource: DefaultResourceFactory('execution.evaluateOrder'),
     database: 'arangoDB',
     useCache: true,
   })
@@ -1594,7 +1594,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.submitOrders'),
+    resource: DefaultResourceFactory('execution.submitOrder'),
     useCache: true,
   })
   public async submit(
@@ -1646,7 +1646,7 @@ export class OrderingService
             {
               items: response.orders?.filter(
                 item => {
-                  const setting = settings.get(item.payload?.id);
+                  const setting = settings.get(item.payload?.shop_id);
                   return item.status?.code < 300
                     && !setting?.shop_fulfillment_evaluate_disabled
                 }
@@ -2032,7 +2032,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.cancelOrders'),
+    resource: DefaultResourceFactory('execution.cancelOrder'),
     database: 'arangoDB',
     useCache: true,
   })
@@ -2103,7 +2103,7 @@ export class OrderingService
     if (!request.items?.length) {
       return {
         items: [],
-        operation_status: this.operationStatusCodes.SUCCESS
+        operation_status: this.operationStatusCodes.NO_ITEM
       }
     }
 
@@ -2336,7 +2336,7 @@ export class OrderingService
       if (!request.items?.length) {
         return {
           items: [],
-          operation_status: this.operationStatusCodes.SUCCESS
+          operation_status: this.operationStatusCodes.NO_ITEM
         }
       }
 
@@ -2491,6 +2491,7 @@ export class OrderingService
   @access_controlled_function({
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
+    context: OrderingService?.ACSContextFactory,
     resource: DefaultResourceFactory('execution.evaluateFulfillment'),
     useCache: true,
   })
@@ -2500,21 +2501,41 @@ export class OrderingService
   ): Promise<FulfillmentListResponse> {
     if (!request.items?.length) {
       return {
-        operation_status: this.operationStatusCodes.SUCCESS
+        items: [],
+        operation_status: this.operationStatusCodes.NO_ITEM
       }
     }
-
+    const items = request?.items?.map(
+      (item, n) => ({
+        payload: {
+          id: n.toString(),
+          ...item
+        },
+        status: createStatusCode(
+          item.id ?? n.toString(),
+          'order',
+          this.statusCodes.SUCCESS
+        )
+      })
+    );
     const fulfillment_request: FulfillmentRequestList = {
       ...request,
-      items: request.items?.map(
-        item => ({
-          order_id: item.id,
+      items: items?.map(
+        (item, n) => ({
+          order_id: item.payload.id ?? n.toString(),
         })
       )
     };
+    const orders = toObjectMap(items);
+    Object.assign(orders, await this.getOrderMap(
+      request.items?.map(item => item.id),
+      request.subject,
+      context
+    ) ?? {});
     return this._evaluateFulfillment(
       fulfillment_request,
       context,
+      orders,
     ).then(
       resp => ({
         ...resp,
@@ -2799,7 +2820,7 @@ export class OrderingService
     try {
       if (!request.items?.length) {
         return {
-          operation_status: this.operationStatusCodes.SUCCESS
+          operation_status: this.operationStatusCodes.NO_ITEM
         }
       }
 
@@ -2906,7 +2927,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: [{ resource: 'invoice' }],
+    resource: DefaultResourceFactory('execution.triggerInvoice'),
     useCache: true,
   })
   public async triggerInvoice(
@@ -2916,7 +2937,7 @@ export class OrderingService
     try {
       if (!request.items?.length) {
         return {
-          operation_status: this.operationStatusCodes.SUCCESS
+          operation_status: this.operationStatusCodes.NO_ITEM
         }
       }
 

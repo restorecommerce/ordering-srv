@@ -26,7 +26,9 @@ import {
   connectTopics,
   mockServices,
 } from './utils.js';
-import { Filter_ValueType } from '@restorecommerce/rc-grpc-clients/dist/generated/io/restorecommerce/filter.js';
+import {
+  Filter_ValueType
+} from '@restorecommerce/rc-grpc-clients/dist/generated/io/restorecommerce/filter.js';
 
 describe('The Ordering Service:', () => {
   let mocking: GrpcMockServer[];
@@ -215,6 +217,18 @@ describe('The Ordering Service:', () => {
         '\n' + JSON.stringify(response, null, 2),
       );
       response.orders?.should.matchAny(item => item.status?.code !== 200);
+    }, 5000);
+  }
+
+  for (let [sample_name, sample] of Object.entries(samples.orders.valid)) {
+    it(`should evaluate a fulfillment request: ${sample_name}`, async function() {
+      const response = await client.evaluateFulfillment(sample);
+      should.equal(
+        response.operationStatus?.code,
+        200,
+        '\n' + JSON.stringify(response, null, 2),
+      );
+      response.items!.should.matchEvery(item => item.status?.code === 200);
     }, 5000);
   }
 
