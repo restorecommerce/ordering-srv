@@ -1098,7 +1098,7 @@ export class OrderingService
         };
 
         if (!order.payload.shipping_address) {
-          throwStatusCode(
+          throw createStatusCode(
             order?.payload.id,
             'Order',
             this.statusCodes.NO_SHIPPING_ADDRESS,
@@ -2103,7 +2103,10 @@ export class OrderingService
     if (!request.items?.length) {
       return {
         items: [],
-        operation_status: this.operationStatusCodes.NO_ITEM
+        operation_status: createOperationStatusCode(
+          this.operationStatusCodes.NO_ITEM,
+          'items'
+        )
       }
     }
 
@@ -2336,7 +2339,7 @@ export class OrderingService
       if (!request.items?.length) {
         return {
           items: [],
-          operation_status: this.operationStatusCodes.NO_ITEM
+          operation_status: this.operationStatusCodes.SUCCESS
         }
       }
 
@@ -2499,49 +2502,54 @@ export class OrderingService
     request: OrderList,
     context?: CallContext
   ): Promise<FulfillmentListResponse> {
-    if (!request.items?.length) {
-      return {
-        items: [],
-        operation_status: this.operationStatusCodes.NO_ITEM
+    try{
+      if (!request.items?.length) {
+        return {
+          items: [],
+          operation_status: createOperationStatusCode(
+            this.operationStatusCodes.NO_ITEM,
+            'orders'
+          )
+        }
       }
-    }
-    const items = request?.items?.map(
-      (item, n) => ({
-        payload: {
-          id: n.toString(),
-          ...item
-        },
-        status: createStatusCode(
-          item.id ?? n.toString(),
-          'order',
-          this.statusCodes.SUCCESS
-        )
-      })
-    );
-    const fulfillment_request: FulfillmentRequestList = {
-      ...request,
-      items: items?.map(
-        (item, n) => ({
-          order_id: item.payload.id ?? n.toString(),
+      const items = request?.items?.map(
+        (payload) => ({
+          payload,
+          status: createStatusCode(
+            payload.id,
+            'order',
+            this.statusCodes.SUCCESS
+          )
         })
-      )
-    };
-    const orders = toObjectMap(items);
-    Object.assign(orders, await this.getOrderMap(
-      request.items?.map(item => item.id),
-      request.subject,
-      context
-    ) ?? {});
-    return this._evaluateFulfillment(
-      fulfillment_request,
-      context,
-      orders,
-    ).then(
-      resp => ({
-        ...resp,
-        status: resp.items?.map(item => item.status)
-      })
-    );
+      );
+      const fulfillment_request: FulfillmentRequestList = {
+        ...request,
+        items: items?.map(
+          (item) => ({
+            order_id: item.payload.id,
+          }),
+        ),
+      };
+      const orders = toObjectMap(items);
+      Object.assign(orders, await this.getOrderMap(
+        request.items?.map(item => item.id),
+        request.subject,
+        context
+      ) ?? {});
+      return this._evaluateFulfillment(
+        fulfillment_request,
+        context,
+        orders,
+      ).then(
+        resp => ({
+          ...resp,
+          status: resp.items?.map(item => item.status)
+        })
+      );
+    }
+    catch (error: any) {
+      return this.catchOperationError(error);
+    }
   }
 
   @access_controlled_function({
@@ -2820,7 +2828,7 @@ export class OrderingService
     try {
       if (!request.items?.length) {
         return {
-          operation_status: this.operationStatusCodes.NO_ITEM
+          operation_status: this.operationStatusCodes.SUCCESS
         }
       }
 
@@ -2937,7 +2945,10 @@ export class OrderingService
     try {
       if (!request.items?.length) {
         return {
-          operation_status: this.operationStatusCodes.NO_ITEM
+          operation_status: createOperationStatusCode(
+            this.operationStatusCodes.NO_ITEM,
+            'invoice'
+          )
         }
       }
 
