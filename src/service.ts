@@ -1556,7 +1556,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: DefaultACSClientContextFactory,
-    resource: DefaultResourceFactory('execution.evaluateOrder'),
+    resource: DefaultResourceFactory('execution.evaluateOrders'),
     database: 'arangoDB',
     useCache: true,
   })
@@ -1594,7 +1594,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.submitOrder'),
+    resource: DefaultResourceFactory('execution.submitOrders'),
     useCache: true,
   })
   public async submit(
@@ -2032,7 +2032,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.cancelOrder'),
+    resource: DefaultResourceFactory('execution.cancelOrders'),
     database: 'arangoDB',
     useCache: true,
   })
@@ -2062,7 +2062,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.withdrawOrder'),
+    resource: DefaultResourceFactory('execution.withdrawOrders'),
     useCache: true,
   })
   public async withdraw(
@@ -2495,7 +2495,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.evaluateFulfillment'),
+    resource: DefaultResourceFactory('execution.evaluateFulfillments'),
     useCache: true,
   })
   public async evaluateFulfillment(
@@ -2556,7 +2556,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.createFulfillment'),
+    resource: DefaultResourceFactory('execution.createFulfillments'),
     useCache: true,
   })
   public async createFulfillment(
@@ -2570,7 +2570,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.triggerFulfillment'),
+    resource: DefaultResourceFactory('execution.triggerFulfillments'),
     useCache: true,
   })
   public async triggerFulfillment(
@@ -2907,7 +2907,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.createInvoice'),
+    resource: DefaultResourceFactory('execution.createInvoices'),
     useCache: true,
   })
   public async createInvoice(
@@ -2921,7 +2921,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.renderInvoice'),
+    resource: DefaultResourceFactory('execution.renderInvoices'),
     useCache: true,
   })
   public async renderInvoice(
@@ -2935,7 +2935,7 @@ export class OrderingService
     action: AuthZAction.EXECUTE,
     operation: Operation.isAllowed,
     context: OrderingService?.ACSContextFactory,
-    resource: DefaultResourceFactory('execution.triggerInvoice'),
+    resource: DefaultResourceFactory('execution.triggerInvoices'),
     useCache: true,
   })
   public async triggerInvoice(
